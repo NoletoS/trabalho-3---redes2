@@ -1,0 +1,47 @@
+services:
+  webserver:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: rudp-web
+    networks:
+      lab:
+        ipv4_address: 172.20.0.3
+    cap_add:
+      - NET_ADMIN
+    command: /bin/bash -c "tail -f /dev/null"
+
+  client:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: rudp-client
+    networks:
+      lab:
+        ipv4_address: 172.20.0.2
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - webserver
+    command: /bin/bash -c "tail -f /dev/null"
+
+  dnsserver:
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile
+    container_name: rudp-dns
+    networks:
+      lab:
+        ipv4_address: 172.20.0.4
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - webserver
+    command: /bin/bash -c "tail -f /dev/null"
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
